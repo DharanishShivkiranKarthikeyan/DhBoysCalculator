@@ -3,202 +3,319 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CyberCalc 2077</title>
+    <title>Cyberpunk Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background: #0a0a15;
+            color: #00ff41;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .display {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff41;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            width: 300px;
+            text-align: right;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+            font-size: 2em;
+            overflow: hidden;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 300px;
+        }
+
+        button {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            padding: 15px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.2s;
+            box-shadow: 0 0 5px rgba(0, 255, 65, 0.3);
+        }
+
+        button:hover {
+            background: rgba(0, 255, 65, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.7);
+        }
+
+        button:active {
+            background: rgba(0, 255, 65, 0.4);
+        }
+
+        .operator {
+            background: rgba(255, 0, 100, 0.2);
+            border-color: #ff0064;
+        }
+
+        .operator:hover {
+            background: rgba(255, 0, 100, 0.4);
+            box-shadow: 0 0 15px rgba(255, 0, 100, 0.7);
+        }
+
+        .equals {
+            background: rgba(0, 100, 255, 0.2);
+            border-color: #0064ff;
+        }
+
+        .equals:hover {
+            background: rgba(0, 100, 255, 0.4);
+            box-shadow: 0 0 15px rgba(0, 100, 255, 0.7);
+        }
+
+        .clear {
+            background: rgba(255, 100, 0, 0.2);
+            border-color: #ff6400;
+        }
+
+        .clear:hover {
+            background: rgba(255, 100, 0, 0.4);
+            box-shadow: 0 0 15px rgba(255, 100, 0, 0.7);
+        }
+
+        .rain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .rain-drop {
+            position: absolute;
+            background: linear-gradient(to bottom, rgba(0, 255, 65, 0.7), transparent);
+            width: 2px;
+            height: 20px;
+            border-radius: 2px;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        .glow {
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px #00ff41, 0 0 10px #00ff41;
+            }
+            to {
+                text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41, 0 0 30px #00ff41;
+            }
+        }
+
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(0, 255, 65, 0.05) 50%, transparent 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 5;
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 0 4px;
+            }
+        }
+
+        .cyber-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 255, 65, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
 </head>
-<style>
- 
-/*
-    @keyframes pulse {
-        0% { box-shadow: 0 0 10px #00ff41; }
-        50% { box-shadow: 0 0 25px #00ff41; }
-        100% { box-shadow: 0 0 10px #00ff41; }
-    }
-
-    button[onclick="press('=')"] {
-        animation: pulse 2s infinite ease-in-out;
-    }
-
-    #display::after {
-        content: "";
-        position: absolute;
-        top: 0; left: 0;
-        width: 100%; height: 2px;
-        background: rgba(0, 255, 65, 0.2);
-        animation: scan 4s linear infinite;
-        pointer-events: none;
-    }
-
-    @keyframes scan {
-        0% { top: 0; }
-        100% { top: 100%; }
-    }
-*/
-    body {
-    background-color: #1A1B26; /* Dark background color */
-    color: #E6E6FA; /* Light text color */
-    font-family: 'Roboto', sans-serif; /* Font family */
-    font-size: 16px; /* Font size */
-    line-height: 1.5; /* Line height */
-    margin: 0; /* Remove margin */
-    padding: 0; /* Remove padding */
-}
-
-h1 {
-    color: #FF69B4; /* Pink color */
-    font-size: 48px; /* Font size */
-    font-weight: bold; /* Font weight */
-    line-height: 1.2; /* Line height */
-    margin-bottom: 16px; /* Margin bottom */
-    text-align: center; /* Text alignment */
-}
-
-p {
-    color: #E6E6FA; /* Light text color */
-    font-size: 16px; /* Font size */
-    line-height: 1.5; /* Line height */
-    margin-bottom: 16px; /* Margin bottom */
-}
-
-.container {
-    max-width: 800px; /* Max width */
-    margin: 0 auto; /* Center the container */
-    padding: 16px; /* Padding */
-    background-color: rgba(255, 255, 255, 0.1); /* Semi-transparent white background */
-    border-radius: 8px; /* Border radius */
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3); /* Box shadow */
-}
-
-form {
-    display: grid; /* Display as grid */
-    grid-template-columns: repeat(2, 1fr); /* Two columns */
-    gap: 16px; /* Gap between columns */
-}
-
-input[type="text"],
-input[type="password"] {
-    padding: 8px; /* Padding */
-    border: none; /* Remove border */
-    border-radius: 4px; /* Border radius */
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Box shadow */
-    background-color: rgba(255, 255, 255, 0.1); /* Semi-transparent white background */
-    color: #E6E6FA; /* Light text color */
-}
-
-input[type="submit"] {
-    padding: 8px 16px; /* Padding */
-    background-color: #FF69B4; /* Pink background color */
-    color: #E6E6FA; /* Light text color */
-    border: none; /* Remove border */
-    border-radius: 4px; /* Border radius */
-    cursor: pointer; /* Cursor style */
-}
-
-input[type="submit"]:hover {
-    background-color: #FF00FF; /* Dark pink background color */
-}
-
-footer {
-    text-align: center; /* Text alignment */
-    margin-top: 16px; /* Margin top */
-    color: #E6E6FA; /* Light text color */
-}
-</style>
-<body style="margin: 0; padding: 0; background-color: #050505; color: #00ff41; font-family: 'Courier New', Courier, monospace; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh;">
-
-    <canvas id="rainCanvas" style="position: absolute; top: 0; left: 0; z-index: -1;"></canvas>
-
-    <div style="background: rgba(10, 10, 15, 0.85); border: 2px solid #00ff41; box-shadow: 0 0 20px #00ff41, inset 0 0 10px #00ff41; border-radius: 10px; padding: 25px; width: 320px; backdrop-filter: blur(5px); z-index: 1;">
-        
-        <div id="display" style="background: rgba(0, 0, 0, 0.9); border: 1px solid #00ff41; color: #00ff41; font-size: 2rem; text-align: right; padding: 15px; margin-bottom: 20px; box-shadow: inset 0 0 15px rgba(0, 255, 65, 0.5); text-shadow: 0 0 5px #00ff41; overflow: hidden; height: 40px;">
-            0
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+<body>
+    <div class="cyber-grid"></div>
+    <div class="scanline"></div>
+    <div class="rain" id="rain"></div>
+    
+    <div class="container">
+        <div class="display glow" id="display">0</div>
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="clear" onclick="deleteLast()">DEL</button>
+            <button class="operator" onclick="appendToDisplay('/')">/</button>
+            <button class="operator" onclick="appendToDisplay('*')">×</button>
             
-            <button onclick="press('C')" style="grid-column: span 2; background: rgba(255, 0, 60, 0.2); border: 1px solid #ff003c; color: #ff003c; padding: 15px; font-weight: bold; cursor: pointer; text-shadow: 0 0 5px #ff003c;">CLEAR</button>
-            <button onclick="press('/')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">/</button>
-            <button onclick="press('*')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">*</button>
-
-            <button onclick="press('7')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">7</button>
-            <button onclick="press('8')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">8</button>
-            <button onclick="press('9')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">9</button>
-            <button onclick="press('-')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">-</button>
-
-            <button onclick="press('4')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">4</button>
-            <button onclick="press('5')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">5</button>
-            <button onclick="press('6')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">6</button>
-            <button onclick="press('+')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">+</button>
-
-            <button onclick="press('1')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">1</button>
-            <button onclick="press('2')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">2</button>
-            <button onclick="press('3')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">3</button>
+            <button onclick="appendToDisplay('7')">7</button>
+            <button onclick="appendToDisplay('8')">8</button>
+            <button onclick="appendToDisplay('9')">9</button>
+            <button class="operator" onclick="appendToDisplay('-')">-</button>
             
-            <button onclick="press('=')" style="grid-row: span 2; background: #00ff41; border: 1px solid #00ff41; color: #050505; font-weight: bold; cursor: pointer; box-shadow: 0 0 15px #00ff41;">ENT</button>
-
-            <button onclick="press('0')" style="grid-column: span 2; background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">0</button>
-            <button onclick="press('.')" style="background: rgba(0, 255, 65, 0.1); border: 1px solid #00ff41; color: #00ff41; padding: 15px; cursor: pointer;">.</button>
-        </div>
-        
-        <div style="margin-top: 15px; font-size: 0.6rem; letter-spacing: 2px; text-align: center; color: rgba(0, 255, 65, 0.5);">
-            NEURAL LINK ACTIVE // OS 2.0.7
+            <button onclick="appendToDisplay('4')">4</button>
+            <button onclick="appendToDisplay('5')">5</button>
+            <button onclick="appendToDisplay('6')">6</button>
+            <button class="operator" onclick="appendToDisplay('+')">+</button>
+            
+            <button onclick="appendToDisplay('1')">1</button>
+            <button onclick="appendToDisplay('2')">2</button>
+            <button onclick="appendToDisplay('3')">3</button>
+            <button class="equals" onclick="calculate()" rowspan="2">=</button>
+            
+            <button onclick="appendToDisplay('0')">0</button>
+            <button onclick="appendToDisplay('.')">.</button>
+            <button onclick="appendToDisplay('(')">(</button>
+            <button onclick="appendToDisplay(')')">)</button>
         </div>
     </div>
 
     <script>
-        // --- RAIN ANIMATION ---
-        const canvas = document.getElementById('rainCanvas');
-        const ctx = canvas.getContext('2d');
+        // Calculator logic
+        let currentInput = '0';
+        let previousInput = '';
+        let operation = null;
+        let shouldResetScreen = false;
 
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        const display = document.getElementById('display');
 
-        const charSet = "01010101010101010101010101010101";
-        const fontSize = 16;
-        const columns = canvas.width / fontSize;
-        const drops = Array(Math.floor(columns)).fill(1);
-
-        function drawRain() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#00ff41';
-            ctx.font = fontSize + 'px monospace';
-
-            for (let i = 0; i < drops.length; i++) {
-                const text = charSet.charAt(Math.floor(Math.random() * charSet.length));
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
-                drops[i]++;
-            }
+        function updateDisplay() {
+            display.textContent = currentInput;
         }
 
-        setInterval(drawRain, 33);
+        function appendToDisplay(value) {
+            if (shouldResetScreen) {
+                currentInput = '0';
+                shouldResetScreen = false;
+            }
 
-        // --- UI LOGIC ---s
-        function press(key) {
-            const display = document.getElementById('display');
-            if (key === 'C') {
-                display.innerText = '0';
-            } else if (key === '=') {
-                // Here is where the backend/logic would go
-                display.innerText = 'CMD_ERR';
-                setTimeout(() => display.innerText = '0', 1000);
+            if (currentInput === '0' && value !== '.') {
+                currentInput = value;
             } else {
-                if (display.innerText === '0' || display.innerText === 'CMD_ERR') {
-                    display.innerText = key;
-                } else {
-                    display.innerText += key;
+                currentInput += value;
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            operation = null;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                // Replace × with * for evaluation
+                let expression = currentInput.replace(/×/g, '*');
+                
+                // Evaluate the expression
+                let result = eval(expression);
+                
+                // Format result to avoid long decimals
+                if (result % 1 !== 0) {
+                    result = Math.round(result * 100000000) / 100000000;
                 }
+                
+                currentInput = result.toString();
+                shouldResetScreen = true;
+                updateDisplay();
+            } catch (error) {
+                currentInput = 'Error';
+                shouldResetScreen = true;
+                updateDisplay();
             }
         }
 
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
+        // Create rain effect
+        function createRain() {
+            const rainContainer = document.getElementById('rain');
+            const rainDropCount = 150;
+            
+            for (let i = 0; i < rainDropCount; i++) {
+                const rainDrop = document.createElement('div');
+                rainDrop.classList.add('rain-drop');
+                
+                // Random position
+                const left = Math.random() * 100;
+                rainDrop.style.left = `${left}%`;
+                
+                // Random size
+                const height = 10 + Math.random() * 30;
+                rainDrop.style.height = `${height}px`;
+                
+                // Random opacity
+                const opacity = 0.3 + Math.random() * 0.7;
+                rainDrop.style.opacity = opacity;
+                
+                // Random animation duration
+                const duration = 0.5 + Math.random() * 1;
+                rainDrop.style.animationDuration = `${duration}s`;
+                
+                // Random animation delay
+                const delay = Math.random() * 5;
+                rainDrop.style.animationDelay = `${delay}s`;
+                
+                rainContainer.appendChild(rainDrop);
+            }
+        }
+
+        // Initialize
+        window.onload = function() {
+            createRain();
+            updateDisplay();
+        };
     </script>
 </body>
 </html>
